@@ -1,0 +1,42 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name annemarkisgraham.com www.annemarkisgraham.com;
+
+    root /var/www/annemarkisgraham.com/public;
+    index index.html;
+
+    # Serve static files, fall back to 404
+    location / {
+        try_files $uri $uri/ $uri/index.html =404;
+    }
+
+    # Clean URLs: try directory index.html for paths without extension
+    location ~* ^[^.]+$ {
+        try_files $uri $uri/ $uri/index.html =404;
+    }
+
+    # Gzip compression
+    gzip on;
+    gzip_vary on;
+    gzip_types
+        text/html
+        text/css
+        text/javascript
+        application/javascript
+        image/svg+xml;
+
+    # Cache static assets
+    location ~* \.(css|js|ico|png|jpg|jpeg|gif|svg|woff|woff2)$ {
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }
+
+    # Security headers
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+    add_header Referrer-Policy "strict-origin-when-cross-origin";
+
+    # Custom 404
+    error_page 404 /404.html;
+}

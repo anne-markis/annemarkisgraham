@@ -1,0 +1,9 @@
+# Secrets / credentials — never commit
+*.pem
+*.key
+.env
+.env.*
+.makerc
+
+# OS / editor cruft
+.DS_Store
