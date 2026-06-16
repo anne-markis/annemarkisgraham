@@ -1,6 +1,6 @@
 # annemarkisgraham.com
 
-Static site for annemarkisgraham.com, served via nginx on AWS Lightsail.
+Static site for annemarkisgraham.com.
 
 ## Structure
 
