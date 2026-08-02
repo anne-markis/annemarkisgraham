@@ -2,10 +2,11 @@
 #  annemarkisgraham.com — static site Makefile
 # ============================================================
 #  Common commands:
-#    make serve     preview the site locally at localhost:8000
-#    make deploy    push the site to Lightsail
-#    make diff      show what would change on deploy (dry run)
-#    make help      list all targets
+#    make serve       preview the site locally at localhost:8000
+#    make deploy      push the site to Lightsail
+#    make deploy-game rebuild the embedded game, then deploy everything
+#    make diff        show what would change on deploy (dry run)
+#    make help        list all targets
 # ============================================================
 
 # ── Config ──────────────────────────────────────────────────
@@ -18,6 +19,11 @@ REMOTE_USER := bitnami
 REMOTE_PATH := /var/www/annemarkisgraham.com/public/
 LOCAL_DIR   := public/
 PORT        := 8000
+
+# Software Factory game, embedded at /software-factory-game/. Lives in its
+# own repo; override GAME_DIR in .makerc if it's not a sibling of this repo.
+GAME_DIR    ?= $(HOME)/Code/software-factory-the-game
+GAME_TARGET := $(LOCAL_DIR)software-factory-game
 
 SSH_OPTS := -e "ssh -i $(KEY_PATH) -o StrictHostKeyChecking=no"
 
@@ -45,6 +51,24 @@ deploy: check-key ## Deploy the site to Lightsail
 diff: check-key ## Show what deploy WOULD change, without uploading
 	@echo "Dry run — no files will be changed:"
 	@rsync -avzn --delete $(SSH_OPTS) $(LOCAL_DIR) $(REMOTE_USER)@$(SERVER_IP):$(REMOTE_PATH)
+
+# ── Software Factory game ───────────────────────────────────
+.PHONY: build-game
+build-game: ## Build the Software Factory game and copy it into public/software-factory-game
+	@if [ ! -d "$(GAME_DIR)" ]; then \
+		echo "Error: game repo not found at $(GAME_DIR)"; \
+		echo "Set GAME_DIR in .makerc to override."; \
+		exit 1; \
+	fi
+	@echo "Building game ($(GAME_DIR))..."
+	@cd $(GAME_DIR) && npm ci && npm run build
+	@rm -rf $(GAME_TARGET)
+	@mkdir -p $(GAME_TARGET)
+	@cp -r $(GAME_DIR)/dist/* $(GAME_TARGET)/
+	@echo "Game built and copied into $(GAME_TARGET)/"
+
+.PHONY: deploy-game
+deploy-game: build-game deploy ## Build the game, then deploy the full site (game + rest)
 
 # ── Guards ──────────────────────────────────────────────────
 .PHONY: check-key
