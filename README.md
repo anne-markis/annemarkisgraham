@@ -25,6 +25,7 @@ Only the contents of `public/` are deployed. Everything else is tooling.
 make serve      # preview locally at http://localhost:8000
 make diff       # see what a deploy would change (safe, no upload)
 make deploy     # push live to Lightsail
+make deploy-game # rebuild the Software Factory game, then deploy everything
 ```
 
 
@@ -36,6 +37,12 @@ make deploy     # push live to Lightsail
 - **Server:** Lightsail instance, nginx serving `public/` from
   `/var/www/annemarkisgraham.com/public/`.
 - **SSL:** Let's Encrypt via Certbot, auto-renewing.
+- **Embedded game:** `make build-game` / `make deploy-game` build the
+  `software-factory-the-game` repo from a sibling checkout
+  (`~/Code/software-factory-the-game` by default — override with `GAME_DIR`
+  in `.makerc`) and copy its output into `public/software-factory-game/`,
+  which is gitignored since it's a build artifact. Live at
+  `/software-factory-game/`.
 
 ## Local preview caveat
 
